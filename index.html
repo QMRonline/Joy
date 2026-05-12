@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joy CRM - Lead Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+    <div id="app"></div>
+
+    <script>
+        // Initial leads data
+        const initialLeads = [
+            { id: 1, company: 'Global Freight Solutions', contact: 'Ramesh Gupta', title: 'Head of Procurement', email: 'ramesh.gupta@globalfreight.co.in', phone: '+91-98400-12345', status: 'new', score: 9.2, lastContact: null, notes: '', calls: 0 },
+            { id: 2, company: 'Premier Logistics Network', contact: 'Vikash Malhotra', title: 'VP Operations & Supply Chain', email: 'vikash.malhotra@premierlogistics.in', phone: '+91-98410-23456', status: 'new', score: 9.0, lastContact: null, notes: '', calls: 0 },
+            { id: 3, company: 'Bay Trade Solutions', contact: 'Karthik Nair', title: 'Managing Director - Imports', email: 'karthik.nair@baytrade.in', phone: '+91-98420-34567', status: 'new', score: 8.9, lastContact: null, notes: '', calls: 0 },
+            { id: 4, company: 'Samsara Logistics Pvt Ltd', contact: 'Anita Desai', title: 'Operations Director', email: 'anita.desai@samsara-logistics.in', phone: '+91-98430-45678', status: 'new', score: 8.8, lastContact: null, notes: '', calls: 0 },
+            { id: 5, company: 'Delta Shipping & Logistics', contact: 'Pradeep Kumar', title: 'General Manager - Import/Export', email: 'pradeep.kumar@deltaship.in', phone: '+91-98440-56789', status: 'new', score: 8.7, lastContact: null, notes: '', calls: 0 },
+            { id: 6, company: 'Integrated Transport Services', contact: 'Sunitha Rao', title: 'Director - Supply Chain', email: 'sunitha.rao@itstransport.in', phone: '+91-98450-67890', status: 'new', score: 8.6, lastContact: null, notes: '', calls: 0 },
+            { id: 7, company: 'Gateway Freight Pvt Ltd', contact: 'Neha Sinha', title: 'Director - Commercial & Procurement', email: 'neha.sinha@gatewayfreight.in', phone: '+91-98460-78901', status: 'new', score: 8.5, lastContact: null, notes: '', calls: 0 },
+            { id: 8, company: 'Metro Logistics Chennai', contact: 'Deepak Sharma', title: 'Regional Head - South India', email: 'deepak.sharma@metrolog.in', phone: '+91-98470-89012', status: 'new', score: 8.4, lastContact: null, notes: '', calls: 0 },
+            { id: 9, company: 'Continental Shipping Lines', contact: 'Arun Bhattacharya', title: 'Operations Manager', email: 'arun.bhat@continentalship.in', phone: '+91-98480-90123', status: 'new', score: 8.3, lastContact: null, notes: '', calls: 0 },
+            { id: 10, company: 'Apex Transport & Co', contact: 'Ravi Shankar', title: 'Managing Director', email: 'ravi.shankar@apextransport.in', phone: '+91-98490-01234', status: 'new', score: 8.2, lastContact: null, notes: '', calls: 0 },
+            { id: 11, company: 'Eastern Freight Movers', contact: 'Harish Verma', title: 'Operations Head', email: 'harish.verma@eastfreight.in', phone: '+91-98500-12345', status: 'new', score: 8.1, lastContact: null, notes: '', calls: 0 },
+            { id: 12, company: 'Precision Cargo Solutions', contact: 'Sheila Menon', title: 'Manager - Logistics & Procurement', email: 'sheila.menon@precisioncargo.in', phone: '+91-98510-23456', status: 'new', score: 8.0, lastContact: null, notes: '', calls: 0 },
+            { id: 13, company: 'Silver Star Transport', contact: 'Rajesh Dhawan', title: 'Managing Partner', email: 'rajesh.dhawan@silverstar.in', phone: '+91-98520-34567', status: 'new', score: 7.9, lastContact: null, notes: '', calls: 0 },
+            { id: 14, company: 'Chennai Clearing & Forwarding', contact: 'Meera Kapoor', title: 'Managing Director', email: 'meera.kapoor@ccf-chennai.in', phone: '+91-98530-45678', status: 'new', score: 7.8, lastContact: null, notes: '', calls: 0 },
+            { id: 15, company: 'CCBFFA - Chennai Customs Brokers', contact: 'Muralidharan K', title: 'President & Senior Broker', email: 'murali.krishnan@ccbffa.org', phone: '+91-44-2819-3344', status: 'new', score: 7.7, lastContact: null, notes: '', calls: 0 },
+            { id: 16, company: 'Sai Logistics Ltd', contact: 'Vikram Nair', title: 'Director - Operations', email: 'vikram.nair@sailogistics.in', phone: '+91-98540-56789', status: 'new', score: 8.6, lastContact: null, notes: '', calls: 0 },
+            { id: 17, company: 'Indian Freight Forwarders Association', contact: 'Santosh Kumar', title: 'Regional Coordinator', email: 'santosh.kumar@iffa.in', phone: '+91-98550-67890', status: 'new', score: 7.9, lastContact: null, notes: '', calls: 0 },
+            { id: 18, company: 'FIEO Southern Region', contact: 'Priya Nair', title: 'Regional Director - Tamil Nadu', email: 'priya.nair@fieo.org', phone: '+91-44-2811-2288', status: 'new', score: 7.8, lastContact: null, notes: '', calls: 0 },
+            { id: 19, company: 'AMTOI Chennai Chapter', contact: 'Rajkumar V', title: 'Secretary & Senior Member', email: 'rajkumar.v@amtoi.org', phone: '+91-98560-78901', status: 'new', score: 8.1, lastContact: null, notes: '', calls: 0 },
+            { id: 20, company: 'CSLA - Steamer Agents Association', contact: 'Gopinath Iyer', title: 'Managing Secretary', email: 'gopinath@csla-india.org', phone: '+91-44-2819-5566', status: 'new', score: 7.6, lastContact: null, notes: '', calls: 0 },
+            { id: 21, company: 'TechFreight Digital', contact: 'Sneha Verma', title: 'Co-Founder & CEO', email: 'sneha.verma@techfreight.in', phone: '+91-98570-89012', status: 'new', score: 8.3, lastContact: null, notes: '', calls: 0 },
+            { id: 22, company: 'VendorConnect Logistics', contact: 'Suresh Nair', title: 'CEO & Founder', email: 'suresh.nair@vendorconnect.in', phone: '+91-98580-90123', status: 'new', score: 8.0, lastContact: null, notes: '', calls: 0 },
+            { id: 23, company: 'EcoFreight Initiative', contact: 'Anu Gupta', title: 'Founder & Director', email: 'anu.gupta@ecofreight.in', phone: '+91-98590-01234', status: 'new', score: 7.7, lastContact: null, notes: '', calls: 0 },
+            { id: 24, company: 'Green Logistics Solutions', contact: 'Priya Sharma', title: 'Operations Head', email: 'priya@greenlogistics.in', phone: '+91-98600-12345', status: 'new', score: 7.8, lastContact: null, notes: '', calls: 0 },
+            { id: 25, company: 'Logistics Hub Chennai', contact: 'Anil Desai', title: 'Director - Regional Operations', email: 'anil@logisticshub.in', phone: '+91-98610-23456', status: 'new', score: 8.5, lastContact: null, notes: '', calls: 0 },
+            { id: 26, company: 'Transnational Cargo', contact: 'Divya Menon', title: 'Head - Import Division', email: 'divya@transnational.in', phone: '+91-98620-34567', status: 'new', score: 8.7, lastContact: null, notes: '', calls: 0 },
+            { id: 27, company: 'Swift Freight India', contact: 'Nikhil Patel', title: 'Operations Manager', email: 'nikhil.patel@swiftfreight.in', phone: '+91-98630-45678', status: 'new', score: 8.2, lastContact: null, notes: '', calls: 0 },
+            { id: 28, company: 'Chennai Port Freight Solutions', contact: 'Rajesh Kumar', title: 'Business Development Head', email: 'rajesh@portfreight.in', phone: '+91-98640-56789', status: 'new', score: 8.9, lastContact: null, notes: '', calls: 0 },
+            { id: 29, company: 'Blue Wave Shipping', contact: 'Mohan Krishnan', title: 'Director - Operations', email: 'mohan@bluewave.in', phone: '+91-98650-67890', status: 'new', score: 8.6, lastContact: null, notes: '', calls: 0 },
+            { id: 30, company: 'Dynamic Cargo Services', contact: 'Samantha Roy', title: 'Head - Client Relations', email: 'samantha@dynamiccargo.in', phone: '+91-98660-78901', status: 'new', score: 8.4, lastContact: null, notes: '', calls: 0 },
+            { id: 31, company: 'Alliance Freight & Logistics', contact: 'Vikram Singh', title: 'Managing Director', email: 'vikram.singh@alliancefreight.in', phone: '+91-98670-89012', status: 'new', score: 8.3, lastContact: null, notes: '', calls: 0 },
+            { id: 32, company: 'Zenith Transport Solutions', contact: 'Rohit Verma', title: 'VP - South Region', email: 'rohit@zenithtp.in', phone: '+91-98680-90123', status: 'new', score: 8.1, lastContact: null, notes: '', calls: 0 },
+            { id: 33, company: 'NexGen Logistics', contact: 'Priya Deshmukh', title: 'CEO', email: 'priya.deshmukh@nexgen.in', phone: '+91-98690-01234', status: 'new', score: 8.5, lastContact: null, notes: '', calls: 0 },
+            { id: 34, company: 'Express Cargo Chennai', contact: 'Anand Kumar', title: 'Operations Director', email: 'anand@expresscargo.in', phone: '+91-98700-12345', status: 'new', score: 7.9, lastContact: null, notes: '', calls: 0 },
+            { id: 35, company: 'Landmark Freight Pvt Ltd', contact: 'Meera Singh', title: 'Head - Import Operations', email: 'meera.singh@landmarkfreight.in', phone: '+91-98710-23456', status: 'new', score: 8.6, lastContact: null, notes: '', calls: 0 },
+            { id: 36, company: 'Pacific Logistics India', contact: 'Arjun Nair', title: 'Regional Director', email: 'arjun.nair@pacificlog.in', phone: '+91-98720-34567', status: 'new', score: 8.4, lastContact: null, notes: '', calls: 0 },
+            { id: 37, company: 'Cargo Masters', contact: 'Rashmi Sharma', title: 'Managing Director', email: 'rashmi@cargomasters.in', phone: '+91-98730-45678', status: 'new', score: 8.2, lastContact: null, notes: '', calls: 0 },
+            { id: 38, company: 'Horizon Shipping Lines', contact: 'Ajay Pillai', title: 'Operations Head', email: 'ajay.pillai@horizonship.in', phone: '+91-98740-56789', status: 'new', score: 8.0, lastContact: null, notes: '', calls: 0 },
+            { id: 39, company: 'Optimum Freight Solutions', contact: 'Karan Malhotra', title: 'Director', email: 'karan@optimumfreight.in', phone: '+91-98750-67890', status: 'new', score: 7.8, lastContact: null, notes: '', calls: 0 },
+            { id: 40, company: 'Trinity Logistics', contact: 'Divya Iyer', title: 'Head - Import/Export', email: 'divya.iyer@trinitylog.in', phone: '+91-98760-78901', status: 'new', score: 8.3, lastContact: null, notes: '', calls: 0 },
+            { id: 41, company: 'ChennaiPort Trade Partners', contact: 'Rohit Desai', title: 'Director - Operations', email: 'rohit@portpartners.in', phone: '+91-98770-89012', status: 'new', score: 8.1, lastContact: null, notes: '', calls: 0 },
+            { id: 42, company: 'Velocity Cargo', contact: 'Snehal Gupta', title: 'CEO', email: 'snehal@velocitycargo.in', phone: '+91-98780-90123', status: 'new', score: 8.2, lastContact: null, notes: '', calls: 0 },
+            { id: 43, company: 'Guardian Freight', contact: 'Aditya Singh', title: 'Head - Regional Operations', email: 'aditya@guardianfreight.in', phone: '+91-98790-01234', status: 'new', score: 7.9, lastContact: null, notes: '', calls: 0 },
+            { id: 44, company: 'Pinnacle Logistics Group', contact: 'Sonia Sharma', title: 'MD - South India', email: 'sonia@pinnaclegroup.in', phone: '+91-98800-12345', status: 'new', score: 8.8, lastContact: null, notes: '', calls: 0 },
+            { id: 45, company: 'Stellar Transport & Co', contact: 'Madhav Nair', title: 'Operations Director', email: 'madhav@stellartransport.in', phone: '+91-98810-23456', status: 'new', score: 8.0, lastContact: null, notes: '', calls: 0 },
+            { id: 46, company: 'Quantum Freight Services', contact: 'Pooja Verma', title: 'VP - Operations', email: 'pooja@quantumfreight.in', phone: '+91-98820-34567', status: 'new', score: 8.4, lastContact: null, notes: '', calls: 0 },
+            { id: 47, company: 'Synergy Logistics', contact: 'Rahul Iyer', title: 'Director - Commercial', email: 'rahul.iyer@synergylog.in', phone: '+91-98830-45678', status: 'new', score: 8.2, lastContact: null, notes: '', calls: 0 },
+            { id: 48, company: 'Paramount Shipping', contact: 'Kavya Desai', title: 'Head - Operations', email: 'kavya.desai@paramountship.in', phone: '+91-98840-56789', status: 'new', score: 8.5, lastContact: null, notes: '', calls: 0 },
+            { id: 49, company: 'Victory Freight Lines', contact: 'Nitin Sharma', title: 'Regional Manager', email: 'nitin.sharma@victoryfreight.in', phone: '+91-98850-67890', status: 'new', score: 8.3, lastContact: null, notes: '', calls: 0 },
+            { id: 50, company: 'Triumph Logistics', contact: 'Lisa Chen', title: 'Operations Manager', email: 'lisa@triumphlog.in', phone: '+91-98860-78901', status: 'new', score: 8.1, lastContact: null, notes: '', calls: 0 },
+        ];
+
+        class JoyCRM {
+            constructor() {
+                this.leads = this.loadLeads();
+                this.filteredLeads = [...this.leads];
+                this.searchTerm = '';
+                this.filterStatus = 'all';
+                this.selectedLead = null;
+                this.showModal = false;
+                this.render();
+                this.attachEventListeners();
+            }
+
+            loadLeads() {
+                const stored = localStorage.getItem('crmLeads');
+                return stored ? JSON.parse(stored) : initialLeads;
+            }
+
+            saveLeads() {
+                localStorage.setItem('crmLeads', JSON.stringify(this.leads));
+            }
+
+            getStats() {
+                return {
+                    total: this.leads.length,
+                    pending: this.leads.filter(l => l.status === 'new').length,
+                    contacted: this.leads.filter(l => l.status === 'contacted').length,
+                    converted: this.leads.filter(l => l.status === 'converted').length,
+                };
+            }
+
+            filterAndSearch() {
+                let filtered = [...this.leads];
+                if (this.filterStatus !== 'all') {
+                    filtered = filtered.filter(l => l.status === this.filterStatus);
+                }
+                if (this.searchTerm) {
+                    filtered = filtered.filter(l =>
+                        l.company.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+                        l.contact.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+                        l.email.toLowerCase().includes(this.searchTerm.toLowerCase())
+                    );
+                }
+                this.filteredLeads = filtered.sort((a, b) => b.score - a.score);
+            }
+
+            updateLeadStatus(leadId, status) {
+                const lead = this.leads.find(l => l.id === leadId);
+                if (lead) {
+                    lead.status = status;
+                    lead.lastContact = new Date().toLocaleDateString();
+                    this.saveLeads();
+                    this.filterAndSearch();
+                    this.render();
+                }
+            }
+
+            logCall(leadId) {
+                const lead = this.leads.find(l => l.id === leadId);
+                if (lead) {
+                    lead.calls += 1;
+                    lead.lastContact = new Date().toLocaleDateString();
+                    this.saveLeads();
+                    this.render();
+                }
+            }
+
+            getScoreColor(score) {
+                if (score >= 8.5) return 'from-emerald-500 to-teal-600';
+                if (score >= 8.0) return 'from-blue-500 to-cyan-600';
+                if (score >= 7.5) return 'from-yellow-500 to-orange-600';
+                return 'from-orange-500 to-red-600';
+            }
+
+            getStatusColor(status) {
+                const colors = {
+                    new: 'bg-blue-100 text-blue-800',
+                    contacted: 'bg-yellow-100 text-yellow-800',
+                    qualified: 'bg-green-100 text-green-800',
+                    converted: 'bg-emerald-100 text-emerald-800',
+                    rejected: 'bg-red-100 text-red-800',
+                };
+                return colors[status] || 'bg-gray-100 text-gray-800';
+            }
+
+            render() {
+                const stats = this.getStats();
+                const html = `
+                    <div class="p-4 md:p-6 max-w-7xl mx-auto">
+                        <div class="mb-8">
+                            <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
+                                <div>
+                                    <h1 class="text-3xl md:text-4xl font-black tracking-tight mb-2">Joy CRM</h1>
+                                    <p class="text-slate-400">Chennai Transport & Logistics Lead Management</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                                <div class="bg-gradient-to-br from-slate-800 to-slate-700 p-6 rounded-xl border border-slate-600">
+                                    <p class="text-slate-400 text-sm font-semibold mb-2">Total Leads</p>
+                                    <p class="text-3xl font-black">${stats.total}</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-slate-800 to-slate-700 p-6 rounded-xl border border-slate-600">
+                                    <p class="text-slate-400 text-sm font-semibold mb-2">New</p>
+                                    <p class="text-3xl font-black text-yellow-400">${stats.pending}</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-slate-800 to-slate-700 p-6 rounded-xl border border-slate-600">
+                                    <p class="text-slate-400 text-sm font-semibold mb-2">Contacted</p>
+                                    <p class="text-3xl font-black text-cyan-400">${stats.contacted}</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-slate-800 to-slate-700 p-6 rounded-xl border border-slate-600">
+                                    <p class="text-slate-400 text-sm font-semibold mb-2">Converted</p>
+                                    <p class="text-3xl font-black text-emerald-400">${stats.converted}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col md:flex-row gap-4 mb-8">
+                                <input 
+                                    type="text" 
+                                    id="searchInput"
+                                    placeholder="Search by company, contact, or email..."
+                                    class="flex-1 bg-slate-700 border border-slate-600 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500"
+                                />
+                                <select 
+                                    id="statusFilter"
+                                    class="bg-slate-700 border border-slate-600 rounded-lg px-4 py-3 text-white focus:outline-none"
+                                >
+                                    <option value="all">All Status</option>
+                                    <option value="new">New</option>
+                                    <option value="contacted">Contacted</option>
+                                    <option value="qualified">Qualified</option>
+                                    <option value="converted">Converted</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-slate-800 to-slate-700 rounded-xl border border-slate-600 overflow-hidden shadow-2xl">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm md:text-base">
+                                    <thead class="bg-slate-900 border-b border-slate-600">
+                                        <tr>
+                                            <th class="px-4 md:px-6 py-4 text-left font-semibold text-slate-300">Company</th>
+                                            <th class="px-4 md:px-6 py-4 text-left font-semibold text-slate-300 hidden sm:table-cell">Contact</th>
+                                            <th class="px-4 md:px-6 py-4 text-left font-semibold text-slate-300 hidden md:table-cell">Score</th>
+                                            <th class="px-4 md:px-6 py-4 text-left font-semibold text-slate-300">Status</th>
+                                            <th class="px-4 md:px-6 py-4 text-left font-semibold text-slate-300">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-600">
+                                        ${this.filteredLeads.map(lead => `
+                                            <tr class="hover:bg-slate-700/50 transition-colors">
+                                                <td class="px-4 md:px-6 py-4 font-semibold text-white text-xs md:text-base">${lead.company}</td>
+                                                <td class="px-4 md:px-6 py-4 text-slate-300 hidden sm:table-cell text-xs md:text-sm">${lead.contact}</td>
+                                                <td class="px-4 md:px-6 py-4 hidden md:table-cell">
+                                                    <div class="bg-gradient-to-r ${this.getScoreColor(lead.score)} w-16 text-center rounded-lg py-2 font-bold text-sm">
+                                                        ${lead.score.toFixed(1)}
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 md:px-6 py-4">
+                                                    <span class="px-2 md:px-3 py-1 rounded-full text-xs md:text-sm font-semibold ${this.getStatusColor(lead.status)}">
+                                                        ${lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
+                                                    </span>
+                                                </td>
+                                                <td class="px-4 md:px-6 py-4">
+                                                    <div class="flex gap-1 md:gap-2">
+                                                        <button onclick="app.openLead(${lead.id})" class="bg-blue-600 hover:bg-blue-700 p-2 rounded-lg transition-colors text-xs md:text-sm">✎</button>
+                                                        <a href="mailto:${lead.email}" class="bg-cyan-600 hover:bg-cyan-700 p-2 rounded-lg transition-colors text-xs md:text-sm">✉️</a>
+                                                        <a href="tel:${lead.phone}" class="bg-green-600 hover:bg-green-700 p-2 rounded-lg transition-colors text-xs md:text-sm">📱</a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${this.showModal && this.selectedLead ? `
+                        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                            <div class="bg-slate-800 rounded-xl border border-slate-600 max-w-2xl w-full p-6 md:p-8 max-h-[90vh] overflow-y-auto fade-in">
+                                <h2 class="text-2xl font-black mb-6">${this.selectedLead.company}</h2>
+                                
+                                <div class="space-y-4 mb-8">
+                                    <div>
+                                        <p class="text-slate-400 text-sm mb-1">Contact Person</p>
+                                        <p class="text-white font-semibold">${this.selectedLead.contact}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-slate-400 text-sm mb-1">Job Title</p>
+                                        <p class="text-white font-semibold">${this.selectedLead.title}</p>
+                                    </div>
+                                    <div class="flex flex-col md:flex-row gap-4">
+                                        <div class="flex-1">
+                                            <p class="text-slate-400 text-sm mb-1">Email</p>
+                                            <a href="mailto:${this.selectedLead.email}" class="text-cyan-400 hover:text-cyan-300 font-semibold break-all text-sm">${this.selectedLead.email}</a>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-slate-400 text-sm mb-1">Phone</p>
+                                            <a href="tel:${this.selectedLead.phone}" class="text-cyan-400 hover:text-cyan-300 font-semibold">${this.selectedLead.phone}</a>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-600">
+                                        <div>
+                                            <p class="text-slate-400 text-sm mb-1">Score</p>
+                                            <div class="bg-gradient-to-r ${this.getScoreColor(this.selectedLead.score)} text-center rounded-lg py-2 font-bold">
+                                                ${this.selectedLead.score.toFixed(1)}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p class="text-slate-400 text-sm mb-1">Calls</p>
+                                            <p class="text-white font-bold text-2xl">${this.selectedLead.calls}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-slate-400 text-sm mb-1">Last Contact</p>
+                                            <p class="text-white font-semibold text-sm">${this.selectedLead.lastContact || 'Never'}</p>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p class="text-slate-400 text-sm mb-2">Status</p>
+                                        <div class="flex gap-2 flex-wrap">
+                                            ${['new', 'contacted', 'qualified', 'converted', 'rejected'].map(status => `
+                                                <button onclick="app.updateLeadStatus(${this.selectedLead.id}, '${status}')" 
+                                                    class="px-4 py-2 rounded-lg font-semibold transition-all text-sm ${
+                                                        this.selectedLead.status === status
+                                                            ? this.getStatusColor(status)
+                                                            : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
+                                                    }">
+                                                    ${status.charAt(0).toUpperCase() + status.slice(1)}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-col md:flex-row gap-3 pt-4 border-t border-slate-600">
+                                        <button onclick="app.logCall(${this.selectedLead.id})" class="flex-1 bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg font-semibold transition-colors">Log Call</button>
+                                        <button onclick="app.closeLead()" class="flex-1 bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg font-semibold transition-colors">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                document.getElementById('app').innerHTML = html;
+            }
+
+            openLead(leadId) {
+                this.selectedLead = this.leads.find(l => l.id === leadId);
+                this.showModal = true;
+                this.render();
+            }
+
+            closeLead() {
+                this.showModal = false;
+                this.selectedLead = null;
+                this.render();
+            }
+
+            attachEventListeners() {
+                const searchInput = document.getElementById('searchInput');
+                const statusFilter = document.getElementById('statusFilter');
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        this.searchTerm = e.target.value;
+                        this.filterAndSearch();
+                        this.render();
+                    });
+                }
+
+                if (statusFilter) {
+                    statusFilter.addEventListener('change', (e) => {
+                        this.filterStatus = e.target.value;
+                        this.filterAndSearch();
+                        this.render();
+                    });
+                }
+            }
+        }
+
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new JoyCRM();
+        });
+    </script>
+</body>
+</html>
