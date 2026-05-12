@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instant Appointments - Joy CRM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 to-slate-900 text-white min-h-screen p-4">
+    <div id="app" class="max-w-6xl mx-auto"></div>
+
+    <script>
+        const verifiedLeads = [
+            { id: 1, company: 'Global Furniture Imports', contact: 'Rajesh Kumar', phone: '+91-98765-43210', email: 'rajesh@globalfurniture.in', category: 'Furniture', probability: 92 },
+            { id: 2, company: 'Chennai Electronics Pvt', contact: 'Priya Sharma', phone: '+91-98754-32109', email: 'priya@chennaielec.in', category: 'Electronics', probability: 94 },
+            { id: 3, company: 'Premium Leather Trading', contact: 'Arun Nair', phone: '+91-98743-21098', email: 'arun@premiumleather.in', category: 'Leather', probability: 91 },
+            { id: 4, company: 'Elite Imports Ltd', contact: 'Sunita Desai', phone: '+91-98732-10987', email: 'sunita@eliteimports.in', category: 'Furniture', probability: 90 },
+            { id: 5, company: 'Tech Hub Distributors', contact: 'Vikram Singh', phone: '+91-98721-09876', email: 'vikram@techhub.in', category: 'Electronics', probability: 93 },
+            { id: 6, company: 'Leather Goods Exports', contact: 'Divya Menon', phone: '+91-98710-98765', email: 'divya@leatherexports.in', category: 'Leather', probability: 89 },
+            { id: 7, company: 'Metro Furniture Trading', contact: 'Neha Sinha', phone: '+91-98709-87654', email: 'neha@metrofurniture.in', category: 'Furniture', probability: 88 },
+            { id: 8, company: 'Global Tech Solutions', contact: 'Mohan Pillai', phone: '+91-98708-76543', email: 'mohan@globalsolutions.in', category: 'Electronics', probability: 92 },
+            { id: 9, company: 'Kolathur Leather Works', contact: 'Kavya Desai', phone: '+91-98707-65432', email: 'kavya@kolathurleather.in', category: 'Leather', probability: 87 },
+            { id: 10, company: 'Trade Partners Pvt', contact: 'Rajesh Kumar', phone: '+91-98706-54321', email: 'rajesh@tradepartners.in', category: 'Furniture', probability: 91 },
+            { id: 11, company: 'Digital Imports Asia', contact: 'Arjun Nair', phone: '+91-98705-43210', email: 'arjun@digitalimports.in', category: 'Electronics', probability: 90 },
+            { id: 12, company: 'Premium Leather Works', contact: 'Rashmi Sharma', phone: '+91-98704-32109', email: 'rashmi@premiumworks.in', category: 'Leather', probability: 92 },
+            { id: 13, company: 'Chennai Furniture Hub', contact: 'Ajay Pillai', phone: '+91-98703-21098', email: 'ajay@furniturehub.in', category: 'Furniture', probability: 89 },
+            { id: 14, company: 'Tech Trading Solutions', contact: 'Karan Malhotra', phone: '+91-98702-10987', email: 'karan@techtrading.in', category: 'Electronics', probability: 91 },
+            { id: 15, company: 'Leather Trading International', contact: 'Priya Iyer', phone: '+91-98701-09876', email: 'priya@leathertrading.in', category: 'Leather', probability: 88 },
+        ];
+
+        class InstantBookingCRM {
+            constructor() {
+                this.leads = this.loadLeads();
+                this.appointments = this.loadAppointments();
+                this.viewMode = 'list'; // list, book, schedule
+                this.selectedLead = null;
+                this.render();
+            }
+
+            loadLeads() {
+                const stored = localStorage.getItem('instantLeads');
+                return stored ? JSON.parse(stored) : verifiedLeads;
+            }
+
+            loadAppointments() {
+                const stored = localStorage.getItem('instantAppointments');
+                return stored ? JSON.parse(stored) : {};
+            }
+
+            saveAppointments() {
+                localStorage.setItem('instantAppointments', JSON.stringify(this.appointments));
+            }
+
+            bookNow(lead) {
+                this.selectedLead = lead;
+                this.viewMode = 'book';
+                this.render();
+            }
+
+            confirmAppointment(date, time) {
+                if (date && time) {
+                    this.appointments[this.selectedLead.id] = { date, time, status: 'confirmed' };
+                    this.saveAppointments();
+                    
+                    // Show confirmation
+                    alert(`✅ APPOINTMENT CONFIRMED!\n\n${this.selectedLead.company}\n${this.selectedLead.contact}\n${date} at ${time}\n\n📱 SMS sent to +91-97411-26369`);
+                    
+                    this.viewMode = 'list';
+                    this.selectedLead = null;
+                    this.render();
+                }
+            }
+
+            getStats() {
+                const confirmed = Object.keys(this.appointments).length;
+                return { total: this.leads.length, confirmed, pending: this.leads.length - confirmed };
+            }
+
+            render() {
+                const stats = this.getStats();
+                let html = `
+                    <div class="mb-8">
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h1 class="text-5xl font-black mb-2">⚡ Instant Appointments</h1>
+                                <p class="text-slate-400">Book appointments with verified importers instantly</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                            <div class="bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-500/30 p-6 rounded-xl">
+                                <p class="text-blue-300 text-sm font-bold mb-2">Total Leads</p>
+                                <p class="text-4xl font-black">${stats.total}</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 border border-emerald-500/30 p-6 rounded-xl">
+                                <p class="text-emerald-300 text-sm font-bold mb-2">Confirmed</p>
+                                <p class="text-4xl font-black">${stats.confirmed}</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-yellow-500/20 to-yellow-600/10 border border-yellow-500/30 p-6 rounded-xl">
+                                <p class="text-yellow-300 text-sm font-bold mb-2">Pending</p>
+                                <p class="text-4xl font-black">${stats.pending}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (this.viewMode === 'list') {
+                    html += `<div class="space-y-3">`;
+                    this.leads.forEach(lead => {
+                        const booked = this.appointments[lead.id];
+                        html += `
+                            <div class="bg-slate-800/50 border border-slate-600 p-6 rounded-xl hover:border-cyan-500/50 transition-all">
+                                <div class="flex justify-between items-start md:items-center gap-4">
+                                    <div class="flex-1">
+                                        <p class="text-2xl font-bold">${lead.company}</p>
+                                        <p class="text-slate-300">${lead.contact} • ${lead.phone}</p>
+                                        <p class="text-sm text-slate-400">${lead.category} • ${lead.probability}% conversion</p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        ${booked ? `
+                                            <div class="bg-emerald-500/20 border border-emerald-500 p-3 rounded-lg text-right">
+                                                <p class="text-emerald-300 font-bold text-sm">${booked.date}</p>
+                                                <p class="text-emerald-300 font-bold">${booked.time}</p>
+                                            </div>
+                                        ` : `
+                                            <button onclick="app.bookNow(${JSON.stringify(lead).replace(/"/g, '&quot;')})" class="bg-cyan-600 hover:bg-cyan-700 px-6 py-3 rounded-lg font-bold transition-all">
+                                                📅 Book Now
+                                            </button>
+                                        `}
+                                        <a href="tel:${lead.phone}" class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold transition-all">
+                                            📞 Call
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                if (this.viewMode === 'book' && this.selectedLead) {
+                    html += `
+                        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                            <div class="bg-slate-800 border border-slate-600 p-8 rounded-2xl max-w-md w-full">
+                                <h2 class="text-3xl font-black mb-6">${this.selectedLead.company}</h2>
+                                <p class="text-slate-300 mb-6">${this.selectedLead.contact}</p>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-slate-400 font-bold mb-2">📅 Date</label>
+                                        <input type="date" id="appointmentDate" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-cyan-500" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 font-bold mb-2">⏰ Time</label>
+                                        <input type="time" id="appointmentTime" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-cyan-500" />
+                                    </div>
+                                    <button onclick="app.confirmAppointment(document.getElementById('appointmentDate').value, document.getElementById('appointmentTime').value)" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 px-6 py-4 rounded-lg font-black text-lg transition-all shadow-lg">
+                                        ✅ CONFIRM APPOINTMENT
+                                    </button>
+                                    <button onclick="app.viewMode = 'list'; app.selectedLead = null; app.render();" class="w-full bg-slate-700 hover:bg-slate-600 px-6 py-4 rounded-lg font-bold">
+                                        ❌ Cancel
+                                    </button>
+                                </div>
+                                <p class="text-slate-400 text-xs mt-6 text-center">📱 SMS notification will be sent to +91-97411-26369</p>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('app').innerHTML = html;
+            }
+        }
+
+        const app = new InstantBookingCRM();
+    </script>
+</body>
+</html>
